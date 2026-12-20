@@ -166,7 +166,7 @@ const refreshAcessToken= asyncHandler(async(req,res) =>{
             httpOnly: true,
             secure: true
         }
-        const{accessToken, newrefreshToken} = await(generateAccessAndRefreshToken(user._id));
+        const{accessToken, refreshToken: newrefreshToken} = await(generateAccessAndRefreshToken(user._id));
     
         //now return the respones: 
         return res.status(200)
@@ -247,8 +247,8 @@ const logoutUser= asyncHandler(async(req, res) =>{
     await User.findByIdAndUpdate(         //captial User is the Db one which is doing search to find the user which has that id provided inside
         req.user._id,
         {
-            $set: {
-                refreshToken: undefined           //removes the refresh token from the data base
+            $unset: {
+                refreshToken: 1           //removes the refresh token field from the database ($set with undefined is ignored by Mongoose)
             }
         },
         {
